@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#080d18">
+<title>Снег — зимний экран</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:rgba(22,31,49,.78);--line:rgba(210,230,255,.13);--muted:#a8b7cc;--blue:#8fc8ff}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:#f5f8ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{overflow-x:hidden;background:radial-gradient(ellipse at 50% -10%,#1b3555 0,#0b1424 44%,#070b13 100%);min-height:100svh}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+main{position:relative;z-index:2;max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 22px) 18px calc(env(safe-area-inset-bottom) + 28px)}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px}
+.eyebrow{font-size:11px;letter-spacing:.2em;color:#91b8e3;text-transform:uppercase}
+h1{font-size:36px;letter-spacing:-.045em;margin:5px 0 0;font-weight:750}
+.status{border:1px solid var(--line);border-radius:999px;padding:8px 11px;color:#b9d8fa;font-size:12px;background:#ffffff08}
+.hero{min-height:190px;border:1px solid var(--line);border-radius:27px;padding:23px;position:relative;overflow:hidden;background:linear-gradient(145deg,#173456cc,#17263dcc 55%,#111b2dcc);box-shadow:0 20px 60px #0005}
+.hero:before{content:"";position:absolute;width:240px;height:240px;border-radius:50%;right:-75px;top:-115px;background:#a7d8ff18;filter:blur(2px)}
+.hero-label{color:#b8d5f3;font-size:12px;letter-spacing:.13em;text-transform:uppercase}
+.hero h2{font-size:25px;line-height:1.12;max-width:270px;margin:12px 0 8px;letter-spacing:-.035em}
+.hero p{margin:0;color:#c0cfe0;font-size:14px;max-width:280px;line-height:1.45}
+.moon{position:absolute;right:26px;top:31px;width:74px;height:74px;border-radius:50%;background:linear-gradient(145deg,#fff,#a9c8e8);box-shadow:0 0 48px #b8dcff55}
+.moon:after{content:"";position:absolute;width:68px;height:68px;border-radius:50%;background:#193451;left:19px;top:-7px}
+.card{margin-top:15px;padding:19px;border:1px solid var(--line);border-radius:23px;background:var(--panel);backdrop-filter:blur(18px);box-shadow:0 12px 35px #0002}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.label{font-size:15px;font-weight:650}.hint{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.4}
+.switch{appearance:none;width:52px;height:31px;border-radius:99px;background:#46546a;position:relative;transition:.2s;flex:none;margin:0}
+.switch:checked{background:#75c5a5}.switch:before{content:"";position:absolute;width:25px;height:25px;border-radius:50%;background:white;left:3px;top:3px;transition:.2s;box-shadow:0 1px 4px #0005}.switch:checked:before{left:24px}
+.section-title{font-size:11px;letter-spacing:.15em;color:#9eb4ce;text-transform:uppercase;margin:0 0 13px}
+.segment{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.segment button{border:1px solid var(--line);border-radius:13px;padding:12px 4px;background:#ffffff08;color:#d4dfed;font:600 13px inherit}
+.segment button.active{background:#a7d5ff20;border-color:#8fc8ff88;color:#fff;box-shadow:inset 0 0 0 1px #8fc8ff22}
+input[type=range]{width:100%;accent-color:#9bd2ff;margin:17px 0 5px}
+.range-meta{display:flex;justify-content:space-between;color:#9eafc5;font-size:11px}
+.effects{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.effect{padding:13px;border:1px solid var(--line);border-radius:15px;background:#ffffff08}
+.effect .row{font-size:13px}
+.footer{text-align:center;color:#71849e;font-size:11px;line-height:1.5;padding:20px 8px 0}
+#drift{position:fixed;bottom:0;left:0;right:0;height:0;pointer-events:none;z-index:1;box-shadow:0 -16px 30px #dceeff12}
+.snowman{position:fixed;bottom:10px;right:18px;z-index:3;font-size:50px;opacity:0;transform:translateY(25px);transition:.5s;filter:drop-shadow(0 5px 10px #0008);pointer-events:none}
+.snowman.show{opacity:.9;transform:translateY(0)}
+button:focus-visible,input:focus-visible{outline:2px solid #a9d8ff;outline-offset:3px}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas><div id="drift"></div><div class="snowman" id="snowman">⛄</div>
+<main>
+<header><div><div class="eyebrow">winter mode · 01</div><h1>Снег</h1></div><div class="status" id="state">● активен</div></header>
+<section class="hero"><div class="moon"></div><div class="hero-label">Тихая зима</div><h2>Пусть снег идёт.</h2><p>Настрой свой маленький зимний мир — выбери погоду и наблюдай за снегопадом.</p></section>
+<section class="card">
+ <div class="row"><div><div class="label">Снегопад</div><div class="hint">Включить снежинки на экране</div></div><input class="switch" id="toggle" type="checkbox" checked aria-label="Включить снегопад"></div>
+</section>
+<section class="card">
+ <p class="section-title">Сила снегопада</p>
+ <div class="segment" id="levels"><button data-level="light">Лёгкий</button><button data-level="normal" class="active">Обычный</button><button data-level="storm">Метель</button></div>
+</section>
+<section class="card">
+ <div class="row"><div><div class="label">Размер снежинок</div><div class="hint">От мелкого снега до крупных хлопьев</div></div><strong id="sizeValue">Средний</strong></div>
+ <input id="size" type="range" min="1" max="3" value="2" aria-label="Размер снежинок"><div class="range-meta"><span>Мелкие</span><span>Крупные</span></div>
+</section>
+<section class="card">
+ <p class="section-title">Эффекты</p>
+ <div class="effects">
+  <div class="effect"><div class="row"><span>Сугробы</span><input class="switch" id="drifts" type="checkbox" checked aria-label="Сугробы"></div><div class="hint">Снег на нижнем краю</div></div>
+  <div class="effect"><div class="row"><span>Снеговик</span><input class="switch" id="doll" type="checkbox" aria-label="Снеговик"></div><div class="hint">Добавить ⛄ на экран</div></div>
+ </div>
+</section>
+<div class="footer">Снег — мини-приложение для зимнего настроения.<br>Снегопад виден внутри этой страницы, не поверх других приложений.</div>
+</main>
+<script>
+(()=>{
+const canvas=document.getElementById('snow'),ctx=canvas.getContext('2d'),toggle=document.getElementById('toggle'),state=document.getElementById('state'),size=document.getElementById('size'),sizeValue=document.getElementById('sizeValue'),drift=document.getElementById('drift'),doll=document.getElementById('doll'),snowman=document.getElementById('snowman');
+let w=0,h=0,flakes=[],level='normal',enabled=true,raf=0,last=0;
+const counts={light:45,normal:105,storm:220},sizes=[1.2,2.1,3.4];
+function resize(){const d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*d;canvas.height=h*d;canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(d,0,0,d,0,0);makeFlakes()}
+function makeFlakes(){flakes=Array.from({length:counts[level]},()=>({x:Math.random()*w,y:Math.random()*h,r:(Math.random()*1.5+.5)*sizes[size.value-1],v:Math.random()*1.1+.45,s:(Math.random()-.5)*.55,a:Math.random()*.55+.35,phase:Math.random()*6.28}))}
+function frame(t){raf=requestAnimationFrame(frame);if(!enabled)return;if(t-last<24)return;last=t;ctx.clearRect(0,0,w,h);for(const f of flakes){f.y+=f.v*(level==='storm'?2.1:level==='light'?.65:1);f.x+=f.s+Math.sin(t*.0007+f.phase)*.25;if(f.y>h+8){f.y=-8;f.x=Math.random()*w}if(f.x>w+8)f.x=-8;if(f.x< -8)f.x=w+8;ctx.globalAlpha=f.a;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1}
+function setLevel(v){level=v;document.querySelectorAll('#levels button').forEach(b=>b.classList.toggle('active',b.dataset.level===v));makeFlakes()}
+document.querySelectorAll('#levels button').forEach(b=>b.addEventListener('click',()=>setLevel(b.dataset.level)));
+toggle.addEventListener('change',()=>{enabled=toggle.checked;state.textContent=enabled?'● активен':'○ выключен';canvas.style.opacity=enabled?'1':'0'});
+size.addEventListener('input',()=>{sizeValue.textContent=['Мелкий','Средний','Крупный'][size.value-1];makeFlakes()});
+document.getElementById('drifts').addEventListener('change',e=>drift.style.height=e.target.checked?'18px':'0');
+doll.addEventListener('change',()=>snowman.classList.toggle('show',doll.checked));
+addEventListener('resize',resize);resize();raf=requestAnimationFrame(frame);
+})();
+</script>
+</body></html>
